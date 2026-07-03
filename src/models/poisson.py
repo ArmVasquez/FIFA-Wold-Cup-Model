@@ -41,6 +41,9 @@ class PoissonModel:
     reference_team: str
 
     def expected_goals(self, home_team: str, away_team: str, neutral: bool = True) -> tuple[float, float]:
+        missing = [t for t in (home_team, away_team) if t not in self.attack]
+        if missing:
+            raise ValueError(f"team(s) not in training data, can't predict: {missing}")
         adv = 0.0 if neutral else self.home_advantage
         lam_home = np.exp(self.attack[home_team] - self.defense[away_team] + adv)
         lam_away = np.exp(self.attack[away_team] - self.defense[home_team])
@@ -87,9 +90,9 @@ def fit(df: pd.DataFrame, reference_team: str | None = None) -> PoissonModel:
     away_pos = df["away_team"].map(team_to_pos).to_numpy()
     home_goals = df["home_score"].to_numpy(dtype=float)
     away_goals = df["away_score"].to_numpy(dtype=float)
-    # football-data.org rows don't carry a `neutral` flag; the large majority of
-    # World Cup matches (aside from the co-host teams' own games) are at neutral
-    # venues, so defaulting missing values to neutral=True is a small, safe bias.
+    # football-data.org rows carry a `neutral` flag derived from host-country
+    # membership (see fetch_football_data.HOST_COUNTRIES); any other source
+    # that omits it defaults to neutral=True, the common case for internationals.
     neutral = df["neutral"].fillna(True).astype(bool).to_numpy()
 
     def unpack(params: np.ndarray) -> tuple[np.ndarray, np.ndarray, float]:
