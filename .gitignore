@@ -1,0 +1,17 @@
+CONTEXT.md
+CLAUDE.md
+
+# entorno
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# secretos
+.env
+
+# datos (no versionar datasets crudos/procesados)
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
